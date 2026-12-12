@@ -21,6 +21,11 @@ namespace Weblands.Core
 
         // Features append below this line.
 
+        // Root Troll (#1, Phase 4a): RootTrollFeature.
+        internal const string RootTroll = "RootTroll_Weblands";
+        internal const string RootTrollRagdoll = "RootTroll_ragdoll_Weblands";
+        internal const string TrophyRootTroll = "TrophyRootTroll_Weblands";
+
         private static HashSet<string> _all;
 
         // Every const string declared above, read once by reflection (so a new name needs one line, not two).

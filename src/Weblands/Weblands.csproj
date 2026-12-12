@@ -66,6 +66,7 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Core\CreatureDropTable.cs" />
     <Compile Include="Core\IRegistryBackend.cs" />
     <Compile Include="Core\IWeblandsFeature.cs" />
     <Compile Include="Core\JotunnBackend.cs" />
@@ -74,6 +75,9 @@
     <Compile Include="Core\WeblandsIds.cs" />
     <Compile Include="Core\WeblandsRegistry.cs" />
     <Compile Include="DuskwoodItems.cs" />
+    <Compile Include="Features\RootTrollFeature.cs" />
+    <Compile Include="Features\RootTrollProportions.cs" />
+    <Compile Include="Features\RootTrollStarColor.cs" />
     <Compile Include="DuskwoodTrees.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="WeblandsPlugin.cs" />

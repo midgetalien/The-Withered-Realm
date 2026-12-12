@@ -60,6 +60,7 @@ namespace Weblands
                 WeblandsRegistry.Init(this, WeblandsAssets, Logger);
                 // Features are added here, in a fixed order, e.g.:
                 // WeblandsRegistry.AddFeature(new GloamOreFeature());
+                WeblandsRegistry.AddFeature(new Features.RootTrollFeature());
             }
             catch (Exception exception)
             {
