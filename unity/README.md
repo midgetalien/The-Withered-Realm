@@ -61,3 +61,28 @@ Unity menu: `Weblands > Build AssetBundles`. Output directory `AssetBundles/` at
 - Inspect asset bundle contents for only original assets
 - Confirm visual result and tree/log harvesting in a local Valheim test world
 - Keep proprietary game assemblies and recorded vanilla animation references outside repository
+
+## Contributed assets: Gloam Ore set and Widowberries
+
+A contribution pull request adds eight approved assets to this project: **Gloam Ore**, **Gloamsteel Ingot**, the **Gloam Ore vein**, the **Widowberries** item, the **Widowberry bush**, and three inventory icons. Nothing that already existed was changed: no existing asset, prefab, material, texture or `.meta` GUID was edited. Everything new keeps its `.meta` file and GUID.
+
+After `Weblands > Build AssetBundles`, `weblands_assets` holds **14 assets**: the original 6 plus these 8. The plugin loads them by these paths (the constants are in `GloamOreFeature.cs` and `WidowberryFeature.cs`; Unity lower-cases bundle paths):
+
+| Asset | Bundle path |
+|---|---|
+| Gloam Ore item | `assets/weblands/prefabs/gloamore_weblands.prefab` |
+| Gloamsteel Ingot item | `assets/weblands/prefabs/gloamsteelingot_weblands.prefab` |
+| Gloam Ore vein | `assets/weblands/prefabs/gloamorevein_weblands.prefab` |
+| Widowberries item | `assets/weblands/prefabs/widowberries_weblands.prefab` |
+| Widowberry bush | `assets/weblands/prefabs/widowberrybush_weblands.prefab` |
+| Icons | `assets/weblands/icons/gloamore.png`, `gloamsteelingot.png`, `widowberries.png` |
+
+Materials and textures are pulled into the bundle as dependencies; they are not tagged themselves. See the README next to each asset folder for the file lists, sizes and hashes.
+
+**The compiled bundle was not rebuilt in this pull request.** `unity/AssetBundles/` and `src/Weblands/weblands_assets` still hold the original 6-asset bundle. To get the new assets into the mod:
+
+1. Open `unity` in Unity 6000.0.85f2 (with a graphics device: do not use `-nographics`, which bakes blank textures).
+2. Run `Weblands > Build AssetBundles`.
+3. Copy `unity/AssetBundles/weblands_assets` to `src/Weblands/weblands_assets` and rebuild the plugin.
+
+Do not change the count or order of the vein's six hit areas, and do not rename any prefab, once a release has shipped them (see "Things a rebuild must never change" in `docs/ASSET_PIPELINE.md`).
