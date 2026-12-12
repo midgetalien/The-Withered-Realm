@@ -25,6 +25,11 @@ namespace Weblands.Core
         internal const string Widowberries = "Widowberries_Weblands";
         internal const string WidowberryBush = "WidowberryBush_Weblands";
 
+        // Gloam Ore (#2).
+        internal const string GloamOre = "GloamOre_Weblands";
+        internal const string GloamsteelIngot = "GloamsteelIngot_Weblands";
+        internal const string GloamOreVein = "GloamOreVein_Weblands";
+
         private static HashSet<string> _all;
 
         // Every const string declared above, read once by reflection (so a new name needs one line, not two).
