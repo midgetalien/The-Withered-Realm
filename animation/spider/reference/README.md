@@ -11,3 +11,10 @@ checked rather than claimed.
 
 The pose in the rig images is a deliberately hard one — further than either clip
 goes — so that weighting problems show up.
+
+## Deformation fix
+
+`defect_before_*.png` and `defect_after_*.png` are the same two poses before
+and after the rear-leg/abdomen fix: idle frame 72 seen from the right rear, and
+walk frame 18 seen from the left rear (close and wide). The before shots show
+the fold the mask bug caused. See "The deformation bug" in `../README.md`.

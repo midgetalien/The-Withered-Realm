@@ -72,22 +72,72 @@ bands. Every leg shows the same profile — out and slightly down from the body,
 up to a raised knee at r ≈ 0.56, then down to the foot. Left and right segment
 lengths agree to within 4 mm.
 
-Automatic weights alone were not good enough, and three corrections were
-applied. Each fixed something visible when the rig was posed:
+Automatic weights alone are not good enough, and they are reshaped rather than
+patched. For each vertex, `d` is the distance to the nearest leg's three-bone
+chain and
 
-1. **Cross-leg bleed.** Legs pass within centimetres of each other, so heat
-   weighting gave one leg influence over its neighbour.
-2. **Body capture.** Surrounded by eight femurs and two fangs, the `body` bone
-   won only 18 vertices and the legs dragged the shell with them. After the fix
-   `body` and `abdomen` own 328 vertices between them, and posing all eight legs
-   hard moves the body core by 6 cm at worst and 0.6 cm on average.
-3. **Split UV seams.** Coincident vertices had different weights and pulled
-   apart, opening a crack across the abdomen. Weights are now averaged across
-   each cluster of coincident vertices. `reference/pose_*.png` and
-   `reference/fixed_*.png` are the before and after.
+```
+s = smoothstep(FAR -> NEAR)(d)        NEAR = 0.13, FAR = 0.30
+```
 
-Every vertex ends with at most four influences, which is what Unity skins by
-default, and none are left unweighted.
+is how much that vertex belongs to that leg: 1 on the leg itself, falling
+smoothly to 0 by `FAR`. Its own leg's bones are scaled by `s`, every other
+leg's bones by 0, and `body`/`abdomen` by `(1 - s)`. A light smooth follows,
+then the seam fix below, then a limit of four influences.
+
+Two things make the mask the shape it is:
+
+1. **Distance to the leg chain, not radius and angle.** Distance is what
+   actually distinguishes a leg from the body. See "The deformation bug".
+2. **Continuous, not banded.** Every version of this that used hard regions put
+   a crease or a notch exactly on a region boundary — the abdomen flattened
+   where the band ended, or the shell dented where a rear leg swung. A
+   continuous mask has no boundary to crease on.
+
+Two corrections sit outside the mask:
+
+- **Split UV seams.** The mesh carries 2,425 vertices for 1,502 unique
+  positions. Coincident vertices given different weights pull apart, opening a
+  crack across the abdomen. Weights are averaged over each cluster of
+  coincident vertices. `reference/pose_*.png` and `reference/fixed_*.png` are
+  the before and after.
+- **Four influences.** Unity skins four bones per vertex by default, so weights
+  are limited to four and renormalised.
+
+Posing all eight legs hard moves the body core by 8.8 cm at worst and 1.0 cm on
+average, and no vertex is left unweighted.
+
+### The deformation bug
+
+The first version of this rig produced a pinched, folded triangle of geometry
+where the rear legs meet the abdomen, visible in both clips but worst at the
+extremes of a stride.
+
+**Cause.** The first mask classified each vertex by its radius from centre and
+its angle around the body, and never by where it actually sat. The rear legs
+leave the body at 228° and 314°, and their angular wedges keep widening as the
+radius grows — so past r ≈ 0.45 they swept across the rear flank and the top of
+the abdomen. 45 vertices as high as the abdomen dome ended up dominated by
+`femur.L4` and `femur.R4`, at weights up to 0.78. Every time a rear leg
+swung, it pulled a patch of the abdomen roof with it, and the surface folded
+along the edge of the wedge.
+
+Radius and angle were never the right test. A vertex belongs to a leg when it
+is *near that leg*, which is a distance to the bone chain, and the dome is
+0.337 away from the nearest leg chain while leg-surface vertices sit at a
+median of 0.067 — the two separate cleanly on distance and not at all on angle.
+
+**Fix.** The continuous mask above. After it, no vertex on the abdomen dome
+carries any leg weight, and the fold is gone from both clips.
+`reference/defect_before_*.png` and `reference/defect_after_*.png` are the
+before and after, at idle frame 72 and walk frame 18.
+
+**Also worth knowing**, because it cost two failed attempts: bind with the mesh
+and the armature both at the origin. The rig is lifted by 0.4462 so the feet
+rest on z = 0, and if that lift is applied before binding, `parent_set` writes a
+compensating `matrix_parent_inverse` and the mesh binds that far below its own
+bones. The legs then shatter into spikes. `01_rig_spider.py` binds at the
+origin, forces an identity parent inverse, and lifts afterwards.
 
 ## The clips
 
