@@ -216,3 +216,24 @@
   groupSizeMin: 1
   groupSizeMax: 1
   groupRadius: 0
+# PROVISIONAL (Gloam Ore, issue #2): rare. max below 1 is a chance per 64 m zone: one placement attempt in about a quarter of zones.
+# Tune min/max, groundOffset and slope limits after in-game testing. One entry per prefab only.
+- prefab: GloamOreVein_Weblands
+  enabled: true
+  min: 0
+  max: 0.25
+  scaleMin: 0.9
+  scaleMax: 1.1
+  randTilt: 5
+  chanceToUseGroundTilt: 0.5
+  biome: Weblands
+  minAltitude: 1
+  maxAltitude: 1000
+  maxOceanDepth: 0
+  maxTilt: 25
+  terrainDeltaRadius: 3
+  maxTerrainDelta: 1.5
+  groundOffset: -0.3
+  groupSizeMin: 1
+  groupSizeMax: 1
+  groupRadius: 0
