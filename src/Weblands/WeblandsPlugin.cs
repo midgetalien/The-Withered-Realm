@@ -5,6 +5,7 @@ using System.Reflection;
 using BepInEx;
 using Jotunn.Managers;
 using UnityEngine;
+using Weblands.Core;
 
 namespace Weblands
 {
@@ -31,6 +32,10 @@ namespace Weblands
 
             PrefabManager.OnVanillaPrefabsAvailable += RegisterItems;
 
+            // After the Duskwood subscription on purpose, and never skipped: the registry runs even when the
+            // bundle is missing, so Duskwood and the registry's prefab names (save keys) still register.
+            StartRegistry();
+
             if (WeblandsAssets != null)
                 Logger.LogInfo("Weblands loaded successfully.");
             else
@@ -45,6 +50,21 @@ namespace Weblands
 
             DuskwoodItems.Register(WeblandsAssets, Logger);
             DuskwoodTrees.Register(WeblandsAssets, Logger);
+        }
+
+        // Registry features (see Core/README.md). Duskwood stays on its own path above until its migration.
+        private void StartRegistry()
+        {
+            try
+            {
+                WeblandsRegistry.Init(this, WeblandsAssets, Logger);
+                // Features are added here, in a fixed order, e.g.:
+                // WeblandsRegistry.AddFeature(new GloamOreFeature());
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError($"Weblands registry start failed: {exception}");
+            }
         }
 
         private bool LoadAssetBundle()

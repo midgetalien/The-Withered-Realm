@@ -66,6 +66,13 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Core\IRegistryBackend.cs" />
+    <Compile Include="Core\IWeblandsFeature.cs" />
+    <Compile Include="Core\JotunnBackend.cs" />
+    <Compile Include="Core\RegistryContext.cs" />
+    <Compile Include="Core\Visuals.cs" />
+    <Compile Include="Core\WeblandsIds.cs" />
+    <Compile Include="Core\WeblandsRegistry.cs" />
     <Compile Include="DuskwoodItems.cs" />
     <Compile Include="DuskwoodTrees.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
