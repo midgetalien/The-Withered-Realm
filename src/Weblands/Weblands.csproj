@@ -75,6 +75,8 @@
     <Compile Include="Core\WeblandsRegistry.cs" />
     <Compile Include="DuskwoodItems.cs" />
     <Compile Include="DuskwoodTrees.cs" />
+    <Compile Include="Features\WidowberryFeature.cs" />
+    <Compile Include="Patches\HeadlessPickPatches.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="WeblandsPlugin.cs" />
   </ItemGroup>

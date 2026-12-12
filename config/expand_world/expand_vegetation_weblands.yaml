@@ -216,3 +216,21 @@
   groupSizeMin: 1
   groupSizeMax: 1
   groupRadius: 0
+# PROVISIONAL (#3, #21): a low starting density, to be tuned in game. min 0 / max 1 gives about half of the
+# zones one placement attempt, for a group of 2-5 bushes. Abundance is an open decision in docs/FOOD_AND_MEAD.md
+# ("relative abundance"). For comparison, vanilla BlueberryBush (Black Forest, 1.0.32): min 1, max 1, group 1-8
+# within 8 m, forest 1.0-1.1.
+- prefab: WidowberryBush_Weblands
+  enabled: true
+  min: 0
+  max: 1
+  biome: Weblands
+  minAltitude: 1
+  maxAltitude: 1000
+  maxOceanDepth: 2
+  maxTilt: 30
+  terrainDeltaRadius: 3
+  maxTerrainDelta: 2
+  groupSizeMin: 2
+  groupSizeMax: 5
+  groupRadius: 8

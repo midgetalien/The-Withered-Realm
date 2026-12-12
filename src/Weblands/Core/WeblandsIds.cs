@@ -21,6 +21,10 @@ namespace Weblands.Core
 
         // Features append below this line.
 
+        // Widowberries (#3, Features/WidowberryFeature.cs).
+        internal const string Widowberries = "Widowberries_Weblands";
+        internal const string WidowberryBush = "WidowberryBush_Weblands";
+
         private static HashSet<string> _all;
 
         // Every const string declared above, read once by reflection (so a new name needs one line, not two).
