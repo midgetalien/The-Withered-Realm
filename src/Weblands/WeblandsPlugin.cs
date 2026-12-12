@@ -65,6 +65,7 @@ namespace Weblands
                 // Features are added here, in a fixed order, e.g.:
                 // WeblandsRegistry.AddFeature(new GloamOreFeature());
                 WeblandsRegistry.AddFeature(new WidowberryFeature());
+                WeblandsRegistry.AddFeature(new GloamOreFeature());
             }
             catch (Exception exception)
             {
