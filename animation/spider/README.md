@@ -14,6 +14,7 @@ modified by anything here.
 |---|---|
 | `scripts/spider_common.py` | Measured joint table and shared helpers |
 | `scripts/01_rig_spider.py` | Import the GLB, build the armature, weight it |
+| `scripts/01b_fix_abdomen_weights.py` | Take the rear legs off the top of the abdomen |
 | `scripts/02_animate_spider.py` | Build and bake the Idle and Walk clips |
 | `scripts/03_export_fbx.py` | Export the Unity-ready FBX |
 | `exports/SmallSpider_rigged.blend` | Rigged and animated Blender file |
@@ -25,6 +26,10 @@ Reproduce from scratch, from the repository root:
 ```
 blender --background --python animation/spider/scripts/01_rig_spider.py -- \
     --glb models/creatures/Spider.glb \
+    --out animation/spider/exports/SmallSpider_rigged.blend
+
+blender --background --python animation/spider/scripts/01b_fix_abdomen_weights.py \
+    animation/spider/exports/SmallSpider_rigged.blend -- \
     --out animation/spider/exports/SmallSpider_rigged.blend
 
 blender --background --python animation/spider/scripts/02_animate_spider.py -- \
@@ -72,72 +77,62 @@ bands. Every leg shows the same profile — out and slightly down from the body,
 up to a raised knee at r ≈ 0.56, then down to the foot. Left and right segment
 lengths agree to within 4 mm.
 
-Automatic weights alone are not good enough, and they are reshaped rather than
-patched. For each vertex, `d` is the distance to the nearest leg's three-bone
-chain and
+Automatic weights alone were not good enough, and three corrections were
+applied. Each fixed something visible when the rig was posed:
 
-```
-s = smoothstep(FAR -> NEAR)(d)        NEAR = 0.13, FAR = 0.30
-```
+1. **Cross-leg bleed.** Legs pass within centimetres of each other, so heat
+   weighting gave one leg influence over its neighbour.
+2. **Body capture.** Surrounded by eight femurs and two fangs, the `body` bone
+   won only 18 vertices and the legs dragged the shell with them. After the fix
+   `body` and `abdomen` own 328 vertices between them, and posing all eight legs
+   hard moves the body core by 6 cm at worst and 0.6 cm on average.
+3. **Split UV seams.** Coincident vertices had different weights and pulled
+   apart, opening a crack across the abdomen. Weights are now averaged across
+   each cluster of coincident vertices. `reference/pose_*.png` and
+   `reference/fixed_*.png` are the before and after.
 
-is how much that vertex belongs to that leg: 1 on the leg itself, falling
-smoothly to 0 by `FAR`. Its own leg's bones are scaled by `s`, every other
-leg's bones by 0, and `body`/`abdomen` by `(1 - s)`. A light smooth follows,
-then the seam fix below, then a limit of four influences.
+Every vertex ends with at most four influences, which is what Unity skins by
+default, and none are left unweighted.
 
-Two things make the mask the shape it is:
+### The legs attach in the wrong places, and what follows from it
 
-1. **Distance to the leg chain, not radius and angle.** Distance is what
-   actually distinguishes a leg from the body. See "The deformation bug".
-2. **Continuous, not banded.** Every version of this that used hard regions put
-   a crease or a notch exactly on a region boundary — the abdomen flattened
-   where the band ended, or the shell dented where a rear leg swung. A
-   continuous mask has no boundary to crease on.
+Measured on the source GLB, the body vertices edge-adjacent to each leg:
 
-Two corrections sit outside the mask:
+| Leg | Attachment ring (glTF z) | Mean | Where that is |
+|---|---|---|---|
+| R1 / L1 | +0.33 … +0.81 | +0.55 / +0.53 | wrapped around the head and fangs |
+| R2 / L2 | +0.03 … +0.47 | +0.24 | cephalothorax, correct |
+| R3 / L3 | −0.21 … +0.16 | 0.00 / −0.03 | straddling the waist |
+| R4 / L4 | −0.69 … −0.26 | −0.45 / −0.48 | behind the waist, on the abdomen |
 
-- **Split UV seams.** The mesh carries 2,425 vertices for 1,502 unique
-  positions. Coincident vertices given different weights pull apart, opening a
-  crack across the abdomen. Weights are averaged over each cluster of
-  coincident vertices. `reference/pose_*.png` and `reference/fixed_*.png` are
-  the before and after.
-- **Four influences.** Unity skins four bones per vertex by default, so weights
-  are limited to four and renormalised.
+The waist sits near z −0.15 to −0.20. Anatomically all eight legs should meet
+the cephalothorax; this model grows the rear pair from the abdomen and pushes
+the front pair past the head. The mesh is one connected shell — 1,502 unique
+positions, a single component — so there is no seam anywhere to separate leg
+from body.
 
-Posing all eight legs hard moves the body core by 8.8 cm at worst and 1.0 cm on
-average, and no vertex is left unweighted.
+The consequence is worth stating plainly, because it is easy to rediscover the
+hard way: **no weighting rule based on spatial proximity can work on this
+mesh.** Radius-and-angle hands the abdomen roof to the rear legs. Distance to
+the bone chain hands the face to the front legs. Both are proximity, and at
+both ends of the animal, body geometry is genuinely close to a leg bone.
 
-### The deformation bug
+`01b_fix_abdomen_weights.py` therefore does not re-weight anything. It lifts
+leg influence off the top band of the abdomen and hands it to `abdomen`/`body`,
+feathered by a smoothstep over 0.10 units of height so there is no step at the
+lower edge of the patch — a hard edge there shows up as a notch where the rear
+leg emerges. 38 of 2,425 vertices change. The other 2,387 keep their weights
+to the bit, which is what guarantees the front of the spider is unaffected.
 
-The first version of this rig produced a pinched, folded triangle of geometry
-where the rear legs meet the abdomen, visible in both clips but worst at the
-extremes of a stride.
+Measured as the share of edge-frames stretching more than 25% of rest length:
 
-**Cause.** The first mask classified each vertex by its radius from centre and
-its angle around the body, and never by where it actually sat. The rear legs
-leave the body at 228° and 314°, and their angular wedges keep widening as the
-radius grows — so past r ≈ 0.45 they swept across the rear flank and the top of
-the abdomen. 45 vertices as high as the abdomen dome ended up dominated by
-`femur.L4` and `femur.R4`, at weights up to 0.78. Every time a rear leg
-swung, it pulled a patch of the abdomen roof with it, and the surface folded
-along the edge of the wedge.
-
-Radius and angle were never the right test. A vertex belongs to a leg when it
-is *near that leg*, which is a distance to the bone chain, and the dome is
-0.337 away from the nearest leg chain while leg-surface vertices sit at a
-median of 0.067 — the two separate cleanly on distance and not at all on angle.
-
-**Fix.** The continuous mask above. After it, no vertex on the abdomen dome
-carries any leg weight, and the fold is gone from both clips.
-`reference/defect_before_*.png` and `reference/defect_after_*.png` are the
-before and after, at idle frame 72 and walk frame 18.
-
-**Also worth knowing**, because it cost two failed attempts: bind with the mesh
-and the armature both at the origin. The rig is lifted by 0.4462 so the feet
-rest on z = 0, and if that lift is applied before binding, `parent_set` writes a
-compensating `matrix_parent_inverse` and the mesh binds that far below its own
-bones. The legs then shatter into spikes. `01_rig_spider.py` binds at the
-origin, forces an identity parent inverse, and lifts afterwards.
+| Region | Clip | Before | After |
+|---|---|---|---|
+| abdomen dome | Walk | 9.67% | **1.60%** |
+| abdomen dome | Idle | 3.68% | **0.68%** |
+| abdomen | Walk | 4.16% | 4.86% |
+| cephalothorax / legs | Walk | 5.74% | 5.74% |
+| face / fangs | Walk | 5.48% | 5.48% |
 
 ## The clips
 
@@ -254,4 +249,12 @@ not confirm from the documentation:
   drag the face.
 - Stride is limited by the front legs' reach. A faster, longer-striding run
   would want its own gathered stance, more bent again than this one.
+- **The head and fangs distort under the front legs.** Around 5.5% of face
+  edges stretch past 25% of rest length during Walk. This is the same
+  attachment problem as the abdomen, at the other end: the front legs' roots
+  wrap around the head, so automatic weights give them face geometry. It is
+  present in the original rig and is untouched by the abdomen repair. Fixing it
+  needs either geodesic selection grown along the surface from the fang bones,
+  or hand-painted weights — not another proximity rule. Tracked as separate
+  work.
 - No attack, hurt, death or turn clips. Idle and Walk only, as asked.

@@ -12,9 +12,13 @@ checked rather than claimed.
 The pose in the rig images is a deliberately hard one — further than either clip
 goes — so that weighting problems show up.
 
-## Deformation fix
+## Abdomen repair
 
-`defect_before_*.png` and `defect_after_*.png` are the same two poses before
-and after the rear-leg/abdomen fix: idle frame 72 seen from the right rear, and
-walk frame 18 seen from the left rear (close and wide). The before shots show
-the fold the mask bug caused. See "The deformation bug" in `../README.md`.
+`rep_original_*.png` and `rep_repaired_*.png` are the same frames before and
+after `01b_fix_abdomen_weights.py`: the abdomen from the rear three-quarter at
+Walk 6, Walk 18, Idle 59 and Idle 72, and the head from the front at Walk 20
+and Idle 62. The head pair is pixel-identical below the abdomen line, which is
+the visual form of the claim that the repair changes nothing forward of the
+waist.
+
+`defect_before_*.png` are from the original report of the pinch.

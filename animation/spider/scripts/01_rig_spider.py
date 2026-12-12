@@ -12,33 +12,21 @@ What this produces
 ``root`` is a transform handle on the floor and does not deform; Unity drives
 the character from it. The rig is lifted so the feet rest on z=0.
 
-Weighting is not left to Blender's automatic weights alone. They are reshaped
-by a continuous mask, and the mask is continuous on purpose: every version of
-this that used hard regions produced a crease or a notch exactly on the region
-boundary.
+Weighting is not left to Blender's automatic weights alone. Three corrections
+are applied afterwards, each of which fixed a defect that was visible when
+the rig was posed:
 
-For each vertex, d is the distance to the nearest leg's three-bone chain, and
-
-    s = smoothstep(FAR -> NEAR)(d)
-
-is how much that vertex belongs to that leg: 1 on the leg itself, falling to 0
-by FAR. Its own leg's bones are scaled by s, every other leg's bones by 0, and
-body and abdomen by (1 - s). Distance to the leg chain is the right test
-because it is what actually distinguishes a leg from the body; radius and angle
-do not, which is how the first version of this handed the top of the abdomen to
-femur.R4 and femur.L4 (see "The deformation bug" in the README).
-
-Two further corrections:
-
-- Split UV seams. The mesh has 2,425 vertices for 1,502 unique positions.
-  Coincident pairs given different weights pull apart, opening a crack across
-  the abdomen. Weights are averaged over each cluster of coincident vertices.
-- Unity skins at most four bones per vertex, so weights are limited to four and
-  renormalised.
-
-Binding happens with the mesh and armature both at the origin. If the armature
-is lifted first, parent_set writes a compensating parent-inverse matrix and the
-mesh binds offset from its own bones, which tears the legs apart.
+1. Cross-leg bleed. At this resolution two legs pass within a few centimetres
+   of each other, so heat weighting gives one leg influence over its
+   neighbour. Vertices inside one leg's angular wedge have the other legs
+   removed.
+2. Body capture. With eight femurs and two fangs surrounding it, the body bone
+   won only 18 vertices and the legs dragged the shell around with them.
+   Vertices inside the body are restricted to body/abdomen.
+3. Split UV seams. The mesh has 2,425 vertices for 1,502 unique positions.
+   Coincident pairs received different weights and pulled apart, opening a
+   visible crack across the abdomen. Weights are averaged across every
+   cluster of coincident vertices.
 """
 
 import argparse
@@ -48,14 +36,13 @@ import sys
 from collections import defaultdict
 
 import bpy
-from mathutils import Matrix, Vector
+from mathutils import Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from spider_common import (BODY, FANGS, FLOOR_Y, JOINTS, LEG_SEGMENTS, LEGS,
-                           MESH_NAME, RIG_NAME, g2b)
+                           MESH_NAME, RIG_NAME, b2g, g2b, leg_of_point)
 
 SEG_PREFIXES = ('femur.', 'tibia.', 'tarsus.')
-NEAR, FAR = 0.13, 0.30      # fully leg / fully body, in model units
 
 
 def parse_args():
@@ -119,11 +106,28 @@ def build_armature():
         for seg, a, b in LEG_SEGMENTS:
             parent = bone(f'{seg}.{leg}', j[a], j[b], parent, connect=(seg != 'femur'))
 
+    # Roll every bone so its local Z points up. The knee then bends about
+    # local X, which keeps the baked curves readable.
     bpy.ops.armature.select_all(action='SELECT')
     bpy.ops.armature.calculate_roll(type='GLOBAL_POS_Z')
     bpy.ops.object.mode_set(mode='OBJECT')
     data.bones['root'].use_deform = False
     return arm
+
+
+def allowed_bones(co):
+    """Which bones may influence a vertex, by region. None = leave alone."""
+    gx, gy, gz = b2g(co)
+    r = math.hypot(gx, gz)
+    ang = math.degrees(math.atan2(gz, gx)) % 360
+    if 76 <= ang <= 106 and 0.42 <= r <= 0.80 and gy < 0.26:
+        return {'fang.L', 'fang.R', 'body'}          # chelicerae cluster
+    if r < 0.34:
+        return {'body', 'abdomen'}                   # solidly inside the body
+    leg = leg_of_point(co, inner=0.45)
+    if leg is not None and r > 0.45:
+        return {f'{p}{leg}' for p in SEG_PREFIXES} | {'body'}
+    return None                                      # transition band
 
 
 def seg_distance(p, a, b):
@@ -133,72 +137,52 @@ def seg_distance(p, a, b):
 
 
 def bind_and_fix(mesh, arm):
-    """Bind, then reshape the automatic weights with a continuous leg mask.
-
-    Mesh-local and armature-local coordinates share a frame here, so bone
-    head_local/tail_local can be compared with vertex coordinates directly.
-    """
     bpy.ops.object.select_all(action='DESELECT')
     mesh.select_set(True)
     arm.select_set(True)
     bpy.context.view_layer.objects.active = arm
     bpy.ops.object.parent_set(type='ARMATURE_AUTO')
-    mesh.matrix_parent_inverse = Matrix.Identity(4)
-    mesh.location = (0.0, 0.0, 0.0)
-    bpy.context.view_layer.update()
 
-    chain = {leg: [(arm.data.bones[f'{s}.{leg}'].head_local,
-                    arm.data.bones[f'{s}.{leg}'].tail_local)
-                   for s in ('femur', 'tibia', 'tarsus')] for leg in LEGS}
-    bone_seg = {b.name: (b.head_local, b.tail_local)
-                for b in arm.data.bones if b.use_deform}
     groups = {g.name: g for g in mesh.vertex_groups}
-    name_of = {g.index: g.name for g in mesh.vertex_groups}
+    mw = mesh.matrix_world
 
+    # (1) and (2): restrict each region to the bones that belong to it
     for v in mesh.data.vertices:
-        p = v.co
-        d, leg = min((min(seg_distance(p, a, b) for a, b in chain[k]), k) for k in LEGS)
-        t = max(0.0, min(1.0, (FAR - d) / (FAR - NEAR)))
-        s = t * t * (3 - 2 * t)
-        gx, gy, gz = p.x, p.z, -p.y
-        r = math.hypot(gx, gz)
-        ang = math.degrees(math.atan2(gz, gx)) % 360
-        fang_zone = (76 <= ang <= 106 and 0.42 <= r <= 0.80 and gy < 0.26)
-        own = {f'{sg}.{leg}' for sg in ('femur', 'tibia', 'tarsus')}
-
-        new = {}
-        for g in v.groups:
-            n, w = name_of[g.group], g.weight
-            if w <= 1e-5:
+        allow = allowed_bones(mw @ v.co)
+        if allow is None:
+            continue
+        for name, vg in groups.items():
+            if name in allow:
                 continue
-            if n.startswith(SEG_PREFIXES):
-                new[n] = w * s if n in own else 0.0
-            elif n.startswith('fang.'):
-                new[n] = w if fang_zone else 0.0
-            else:
-                new[n] = w * (1.0 - s)
-        total = sum(new.values())
-        if total < 1e-5:                      # nothing survived: nearest bones
-            pool = (own | {'body', 'abdomen'}) if s > 0.5 else {'body', 'abdomen'}
-            near = sorted((seg_distance(p, *bone_seg[b]), b) for b in pool)[:2]
-            inv = [(1.0 / max(dd, 1e-4), b) for dd, b in near]
-            tt = sum(w for w, _ in inv)
-            new, total = {b: w / tt for w, b in inv}, 1.0
-        for g in list(v.groups):
-            groups[name_of[g.group]].remove([v.index])
-        for n, w in new.items():
-            if w > 1e-5:
-                groups[n].add([v.index], w / total, 'REPLACE')
+            try:
+                vg.weight(v.index)
+            except RuntimeError:
+                continue
+            vg.remove([v.index])
+
+    # anything left with no weight gets the two nearest allowed bones
+    deform = {b.name: (arm.matrix_world @ b.head_local, arm.matrix_world @ b.tail_local)
+              for b in arm.data.bones if b.use_deform}
+    for v in mesh.data.vertices:
+        if [g for g in v.groups if g.weight > 1e-4]:
+            continue
+        p = mw @ v.co
+        allow = (allowed_bones(p) or set(deform)) & set(deform)
+        near = sorted((seg_distance(p, *deform[n]), n) for n in allow)[:2]
+        inv = [(1.0 / max(d, 1e-4), n) for d, n in near]
+        total = sum(w for w, _ in inv)
+        for w, n in inv:
+            groups[n].add([v.index], w / total, 'REPLACE')
 
     bpy.ops.object.select_all(action='DESELECT')
     mesh.select_set(True)
     bpy.context.view_layer.objects.active = mesh
     bpy.ops.object.vertex_group_normalize_all(lock_active=False)
     bpy.ops.object.mode_set(mode='WEIGHT_PAINT')
-    bpy.ops.object.vertex_group_smooth(group_select_mode='ALL', factor=0.35, repeat=2)
+    bpy.ops.object.vertex_group_smooth(group_select_mode='ALL', factor=0.5, repeat=2)
     bpy.ops.object.mode_set(mode='OBJECT')
 
-    # coincident vertices must share weights or the shell splits at UV seams
+    # (3): coincident vertices must share weights or the shell splits open
     buckets = defaultdict(list)
     for v in mesh.data.vertices:
         buckets[(round(v.co.x, 5), round(v.co.y, 5), round(v.co.z, 5))].append(v.index)
@@ -224,7 +208,6 @@ def main():
     args = parse_args()
     mesh = import_glb(bpy.path.abspath(args.glb))
     arm = build_armature()
-    arm.location = (0.0, 0.0, 0.0)      # bind with mesh and rig coincident
     bind_and_fix(mesh, arm)
     if not args.keep_origin:
         mesh.location = (0.0, 0.0, 0.0)        # the mesh follows its parent
