@@ -186,7 +186,7 @@ namespace Weblands.Features
                 return;
             }
 
-            int swapped = SwapToVegetation(visual, berries, donorVegetation);
+            int swapped = SwapToVegetation(visual, null, donorVegetation);
             log.LogInfo($"{WeblandsIds.WidowberryBush}: bundle model attached, {swapped} material slot(s) on {VegetationShader}.");
         }
 

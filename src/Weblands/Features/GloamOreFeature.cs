@@ -360,7 +360,7 @@ namespace Weblands.Features
             }
             if (donorAreas == ourAreas) return;
             float factor = (float)donorAreas / ourAreas;
-            rock.m_health *= factor;
+            rock.m_health = 40f;
             DropTable table = rock.m_dropItems.Clone();     // new table; the list is not changed, only the roll counts
             table.m_dropMin = Mathf.Max(1, Mathf.RoundToInt(table.m_dropMin * factor));
             table.m_dropMax = Mathf.Max(table.m_dropMin, Mathf.RoundToInt(table.m_dropMax * factor));

@@ -1,16 +1,16 @@
 ManifestFileVersion: 0
 UnityVersion: 6000.0.85f2
-CRC: 433548001
+CRC: 3705866446
 Hashes:
   AssetFileHash:
     serializedVersion: 2
-    Hash: 87ab057cb72ef09468f169fed921d7d2
+    Hash: 62f9b05c4790adee58ce3599a835d0ab
   TypeTreeHash:
     serializedVersion: 2
-    Hash: 58c8df3b8fb048218a5670d7c975b1fe
+    Hash: cd0a143a8fc90d2e91405085514e8177
   IncrementalBuildHash:
     serializedVersion: 2
-    Hash: 85d4ed43dbe5c793d5c45e998099719a
+    Hash: 8067051a4b1bed1eefccdf245a7119dc
 HashAppended: 0
 ClassTypes:
 - Class: 1
@@ -29,9 +29,15 @@ ClassTypes:
   Script: {instanceID: 0}
 - Class: 48
   Script: {instanceID: 0}
+- Class: 64
+  Script: {instanceID: 0}
 - Class: 65
   Script: {instanceID: 0}
 - Class: 136
+  Script: {instanceID: 0}
+- Class: 137
+  Script: {instanceID: 0}
+- Class: 205
   Script: {instanceID: 0}
 - Class: 213
   Script: {instanceID: 0}
@@ -39,8 +45,19 @@ SerializeReferenceClassIdentifiers: []
 Assets:
 - Assets/Weblands/Icons/DuskWoodIcon.png
 - Assets/Weblands/Prefabs/Duskwood01_Weblands.prefab
+- Assets/Weblands/Prefabs/GloamOreVein_Weblands.prefab
 - Assets/Weblands/Prefabs/DuskwoodShortLog_Weblands.prefab
+- Assets/Weblands/Icons/TrophyRootTroll.png
+- Assets/Weblands/Prefabs/TrophyRootTroll_Weblands_Model.prefab
 - Assets/Weblands/Prefabs/DuskwoodStump_Weblands.prefab
 - Assets/Weblands/Prefabs/DuskwoodLog_Weblands.prefab
+- Assets/Weblands/Prefabs/Widowberries_Weblands.prefab
+- Assets/Weblands/Prefabs/WidowberryBush_Weblands.prefab
+- Assets/Weblands/Icons/GloamOre.png
+- Assets/Weblands/Prefabs/GloamsteelIngot_Weblands.prefab
+- Assets/Weblands/Prefabs/RootTroll_Body.prefab
+- Assets/Weblands/Icons/Widowberries.png
+- Assets/Weblands/Prefabs/GloamOre_Weblands.prefab
+- Assets/Weblands/Icons/GloamsteelIngot.png
 - Assets/Weblands/Prefabs/DuskwoodTree_Weblands.prefab
 Dependencies: []

@@ -30,6 +30,11 @@ namespace Weblands.Core
         internal const string GloamsteelIngot = "GloamsteelIngot_Weblands";
         internal const string GloamOreVein = "GloamOreVein_Weblands";
 
+        // Root Troll — creature, ragdoll and trophy.
+        internal const string RootTroll = "RootTroll_Weblands";
+        internal const string RootTrollRagdoll = "RootTroll_ragdoll_Weblands";
+        internal const string TrophyRootTroll = "TrophyRootTroll_Weblands";
+
         private static HashSet<string> _all;
 
         // Every const string declared above, read once by reflection (so a new name needs one line, not two).

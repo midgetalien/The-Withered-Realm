@@ -137,16 +137,11 @@ LODGroup:
   m_AnimateCrossFading: 0
   m_LastLODIsBillboard: 0
   m_LODs:
-  - screenRelativeHeight: 0.35
+  - screenRelativeHeight: 0.02624869
     fadeTransitionWidth: 0
     renderers:
     - renderer: {fileID: 2742879834766247837}
     - renderer: {fileID: 1017472629554783397}
-  - screenRelativeHeight: 0.03
-    fadeTransitionWidth: 0
-    renderers:
-    - renderer: {fileID: 9121959816343066452}
-    - renderer: {fileID: 1061973169991627289}
   m_Enabled: 1
 --- !u!136 &1402820072604746608
 CapsuleCollider:
@@ -188,7 +183,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &6268796679033570731
 Transform:
   m_ObjectHideFlags: 0
@@ -274,7 +269,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &92251144918405030
 Transform:
   m_ObjectHideFlags: 0
