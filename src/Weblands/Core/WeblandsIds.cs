@@ -25,6 +25,14 @@ namespace Weblands.Core
         internal const string RootTroll = "RootTroll_Weblands";
         internal const string RootTrollRagdoll = "RootTroll_ragdoll_Weblands";
         internal const string TrophyRootTroll = "TrophyRootTroll_Weblands";
+        // Widowberries (#3, Features/WidowberryFeature.cs).
+        internal const string Widowberries = "Widowberries_Weblands";
+        internal const string WidowberryBush = "WidowberryBush_Weblands";
+
+        // Gloam Ore (#2).
+        internal const string GloamOre = "GloamOre_Weblands";
+        internal const string GloamsteelIngot = "GloamsteelIngot_Weblands";
+        internal const string GloamOreVein = "GloamOreVein_Weblands";
 
         private static HashSet<string> _all;
 

@@ -79,6 +79,9 @@
     <Compile Include="Features\RootTrollProportions.cs" />
     <Compile Include="Features\RootTrollStarColor.cs" />
     <Compile Include="DuskwoodTrees.cs" />
+    <Compile Include="Features\WidowberryFeature.cs" />
+    <Compile Include="Features\GloamOreFeature.cs" />
+    <Compile Include="Patches\HeadlessPickPatches.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="WeblandsPlugin.cs" />
   </ItemGroup>

@@ -3,9 +3,11 @@ using System;
 using System.IO;
 using System.Reflection;
 using BepInEx;
+using HarmonyLib;
 using Jotunn.Managers;
 using UnityEngine;
 using Weblands.Core;
+using Weblands.Features;
 
 namespace Weblands
 {
@@ -22,6 +24,8 @@ namespace Weblands
         private void Awake()
         {
             Logger.LogInfo("Weblands is loading...");
+
+            ApplyHarmonyPatches();
 
             // Without the bundle the prefabs still register, with their
             // vanilla looks, so saved Duskwood objects are never deleted.
@@ -61,10 +65,27 @@ namespace Weblands
                 // Features are added here, in a fixed order, e.g.:
                 // WeblandsRegistry.AddFeature(new GloamOreFeature());
                 WeblandsRegistry.AddFeature(new Features.RootTrollFeature());
+                WeblandsRegistry.AddFeature(new WidowberryFeature());
+                WeblandsRegistry.AddFeature(new GloamOreFeature());
             }
             catch (Exception exception)
             {
                 Logger.LogError($"Weblands registry start failed: {exception}");
+            }
+        }
+
+        // Weblands' Harmony instance. Patches only the listed classes, never the whole assembly.
+        // Runs with or without the bundle: a dedicated server needs the headless pick guard either way.
+        private void ApplyHarmonyPatches()
+        {
+            try
+            {
+                Harmony harmony = new Harmony(PluginGUID);
+                harmony.PatchAll(typeof(Weblands.Patches.Pickable_RPC_Pick_HeadlessPatch));
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError($"Weblands Harmony patches failed: {exception}");
             }
         }
 

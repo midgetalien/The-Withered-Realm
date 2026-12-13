@@ -29,3 +29,29 @@ The owner also supplied all 12 PNGs individually. A local pixel-by-pixel compari
 
 For reproducibility, the SHA-256 hashes in the inventory above continue to refer to the **original files in `Textures.zip`**. The individual PNGs are visually equivalent but must not be mistaken for byte-identical versions. The committed PNGs are the **original `Textures.zip` files**, byte-for-byte matching the hashes above.
 
+
+## Contributed textures: Gloam Ore set and Widowberries
+
+All in `Optimised/`, added in a contribution pull request. Normal maps use OpenGL (+Y) tangent space and are imported as normal textures; `_MetallicSmoothness` and `_MetallicGloss` maps are linear (sRGB off) with metallic in R and smoothness in A. No emission.
+
+| File | Size | Bytes | SHA-256 |
+|---|---|---:|---|
+| `GloamOre_Albedo.png` | 512² | 238,014 | `8222c52ed78feb328a4d807083885b6f909d9a9e492d50cba6c47b9c55877b73` |
+| `GloamOre_Normal.png` | 512² | 269,168 | `30c9ced228eed953701d60b544f278fb2fce9fe6f96e4cee5fae8fe823b53c9d` |
+| `GloamOre_MetallicSmoothness.png` | 512² | 129,124 | `d4ca9fc4471af84cf670dcb4f738d3b48e7bed512161a230272fd093d2045ad7` |
+| `GloamsteelIngot_Albedo.png` | 512² | 251,603 | `717f8696cfe65deff406209b116a34a0dfe01afac275c8e0eb57f517da4759dc` |
+| `GloamsteelIngot_Normal.png` | 512² | 179,536 | `99293f6388f055e0e68ac9343727f57b9dd2bd0c134b694993e5d2bf759d3e2c` |
+| `GloamsteelIngot_MetallicSmoothness.png` | 512² | 108,117 | `e0d1d196396c7402b8d83ce9b32324c4c0d68dfd20f16ed70e734638883ce184` |
+| `GloamOreVein_Base_Albedo.png` | 1024² | 1,482,889 | `ffbee703a8561fd26d3ee79857ef9c7cb1333721386017b55199e306af5a4d45` |
+| `GloamOreVein_Base_Normal.png` | 1024² | 1,426,539 | `622759123e3a1fac3f63cb6ee3daa3ed7e61fd3459f444817f217c405f3c13b4` |
+| `GloamOreVein_Base_MetallicSmoothness.png` | 1024² | 537,052 | `6e28b323e58c51afc2280c6507a46ace6c2958c3e0d9a2bdf813868edf17866d` |
+| `GloamOreVein_Areas_Albedo.png` | 1024² | 1,840,881 | `f05a7cb0cdf03b375d6c246918c48978bf25951f3d07d88b378107eccd4b9273` |
+| `GloamOreVein_Areas_Normal.png` | 1024² | 1,948,969 | `6ec42b4ed9359724d271e2511a4e247eab06069d4e2d6889864709e891881374` |
+| `GloamOreVein_Areas_MetallicSmoothness.png` | 1024² | 606,181 | `118add8e9fa8a2230ba3e77a3756a18e213890a36bcd04f67ffc09e14ef2df07` |
+| `Widowberries_Albedo.png` | 512² | 256,941 | `7a396c4c5c4a93ce083ac1b2cb5bb846cd8d3b7e0f5d57dcf8d5fbfbd68f4e25` |
+| `Widowberries_MetallicGloss.png` | 512² | 7,100 | `54261e78eb08b204056ef30daf281669bf089f2070452c3fa3b395236edc0acf` |
+| `WidowberryBush_Albedo.png` | 1024² | 696,288 | `9711f65ef90048d6c619ae7b2c51fdca3acde29b482b4ebf537c3bd1e6edbf05` |
+
+`WidowberryBush_Albedo.png` carries the leaf cut-out in its alpha channel. It is imported with "Alpha Is Transparency" and "Mip Maps Preserve Coverage" on, so the leaf cards do not thin out with distance. The bush and the berry item share one atlas layout on purpose.
+
+The icons (`Icons/GloamOre.png`, `GloamsteelIngot.png`, `Widowberries.png`, each 256 × 256) are Sprites with crunch compression off.
