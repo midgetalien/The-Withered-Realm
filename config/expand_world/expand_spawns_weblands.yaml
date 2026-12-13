@@ -30,3 +30,22 @@
   groupSizeMax: 3
   groupRadius: 5
   maxLevel: 2
+# Root Troll (#1). PROVISIONAL: rare, at the vanilla Troll's Black Forest rate, agreed on issue #1 (author: "seems reasonable").
+# Vanilla Troll, Black Forest, 1.0.32 spawn data: maxSpawned 1, interval 4000 s, chance 5 %, group 1-1, day and night; copied below.
+# The local spawn data holds no level range; the vanilla Troll reaches 2 stars, kept here as maxLevel 3 (levels count from 1), unverified.
+# The altitude band is the Weblands one from the skeleton entries above, not the vanilla 0-1000.
+- prefab: RootTroll_Weblands
+  name: Weblands_RootTroll
+  enabled: true
+  biome: Weblands
+  spawnChance: 5 # PROVISIONAL
+  maxSpawned: 1 # PROVISIONAL
+  spawnInterval: 4000 # PROVISIONAL
+  minAltitude: 2 # altitude band copied from the Weblands skeleton entries above, not from the vanilla Troll
+  maxAltitude: 49
+  spawnAtDay: true
+  spawnAtNight: true
+  spawnDistance: 20
+  groupSizeMin: 1
+  groupSizeMax: 1
+  maxLevel: 3 # PROVISIONAL
