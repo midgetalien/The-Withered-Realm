@@ -17,7 +17,7 @@ namespace Weblands
     {
         public const string PluginGUID = "weblands.core";
         public const string PluginName = "Weblands";
-        public const string PluginVersion = "0.2.12";
+        public const string PluginVersion = "0.2.13";
 
         internal static AssetBundle WeblandsAssets;
 
@@ -64,6 +64,7 @@ namespace Weblands
                 WeblandsRegistry.Init(this, WeblandsAssets, Logger);
                 // Features are added here, in a fixed order, e.g.:
                 // WeblandsRegistry.AddFeature(new GloamOreFeature());
+                WeblandsRegistry.AddFeature(new RootTrollFeature());
                 WeblandsRegistry.AddFeature(new WidowberryFeature());
                 WeblandsRegistry.AddFeature(new GloamOreFeature());
             }
